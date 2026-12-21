@@ -25,6 +25,31 @@ func TestFieldSet_MarshalGQL(t *testing.T) {
 
 		assert.JSONEq(t, "{\"__typename\":\"A\"}", b.String())
 	})
+
+	t.Run("omits unset deferred fields", func(t *testing.T) {
+		// Fields of unrelated interfaces are collected separately, so one alias
+		// can be deferred in one slot and resolved in another.
+		fs := NewFieldSet([]CollectedField{
+			collectedField("first", "label"),
+			collectedField("both", "label"),
+			collectedField("id"),
+			collectedField("both"),
+			collectedField("last", "label"),
+		})
+		fs.Values[2] = MarshalString("1")
+		fs.Values[3] = MarshalString("resolved")
+
+		var b bytes.Buffer
+		fs.MarshalGQL(&b)
+
+		assert.JSONEq(t, `{"id":"1","both":"resolved"}`, b.String())
+	})
+
+	t.Run("panics on an unset field that is not deferred", func(t *testing.T) {
+		fs := NewFieldSet([]CollectedField{collectedField("name")})
+
+		assert.Panics(t, func() { fs.MarshalGQL(&bytes.Buffer{}) })
+	})
 }
 
 func addConcurrentFieldAndReturnIndex(

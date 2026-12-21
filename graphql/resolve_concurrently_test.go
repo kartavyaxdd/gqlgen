@@ -110,7 +110,9 @@ func TestResolveConcurrently(t *testing.T) {
 
 		out.ResolveConcurrently(oc, &deferred, 0, true, true, marshalString("bob"))
 
-		assert.Same(t, Null, out.Values[0], "the initial response reports a deferred field as null")
+		var initial bytes.Buffer
+		out.MarshalGQL(&initial)
+		assert.JSONEq(t, `{}`, initial.String(), "the initial response omits a deferred field")
 		require.Len(t, deferred.FieldSet.Values, 1)
 		require.Len(t, deferred.Defers, 2, "a field under two labels is registered under both")
 
@@ -271,8 +273,8 @@ func TestResolveRootConcurrently(t *testing.T) {
 // would have: the field null, counted against Invalids when the field is
 // non-null so the enclosing object bubbles to null. A deferred field is held
 // to the same on the deferred field set, whose slot its incremental payload
-// marshals. Left nil instead, the slot would crash the object marshaller,
-// which writes every entry, or vanish from the payload, which skips nils.
+// marshals. Left nil instead, the slot would crash the object marshaller, or
+// vanish from the payload, which skips nils.
 //
 // This guard is the safety net at the goroutine boundary rather than the
 // first line of defence: generated code recovers resolver panics in

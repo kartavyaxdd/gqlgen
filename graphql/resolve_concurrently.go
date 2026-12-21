@@ -16,9 +16,9 @@ import "context"
 // than on m, and registered in deferred.Defers under each of its labels so the
 // incremental payload for a label is emitted once every field under it
 // resolves. The first such field creates deferred.FieldSet and deferred.Defers;
-// a group whose object defers nothing keeps both nil. m keeps Null at i, so the
-// initial response reports the field as null until the incremental payload
-// replaces it.
+// a group whose object defers nothing keeps both nil. The value at i in m stays
+// unset, so the initial response omits the field and only the incremental
+// payload carries it.
 //
 // Like NewView, this schedules work rather than doing it, so it must be called
 // from the single goroutine that owns m and deferred, before either field set
@@ -62,9 +62,7 @@ func (m *FieldSet) ResolveConcurrently(
 		}
 
 		// Not scheduled on m: the value travels in a later incremental
-		// payload. Null rather than leaving the slot unset, because
-		// FieldSet.MarshalGQL writes every entry.
-		m.Values[i] = Null
+		// payload, and FieldSet.MarshalGQL omits the slot left unset here.
 		return
 	}
 

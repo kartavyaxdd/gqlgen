@@ -208,10 +208,17 @@ func (m *FieldSet) executeDelayed(ctx context.Context, delayed *delayedResult) {
 	}
 }
 
+// MarshalGQL writes the JSON object of m's fields. A deferred field whose value
+// is unset is omitted: an incremental payload delivers it.
 func (m *FieldSet) MarshalGQL(writer io.Writer) {
 	writer.Write(openBrace)
 	written := make(map[string]struct{}, len(m.fields))
 	for i := range m.fields {
+		// Only a deferred field may be unset. Any other nil value is a bug, and
+		// writing it panics rather than dropping the field from the response.
+		if m.Values[i] == nil && m.fields[i].IsDeferred() {
+			continue
+		}
 		writeField(writer, written, m.fields[i].Alias, m.Values[i])
 	}
 	writer.Write(closeBrace)

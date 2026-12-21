@@ -33,18 +33,43 @@ func TestDefer(t *testing.T) {
 		require.JSONEq(t, `[{"data":{"deferItem":{"id":1,"slow":"slow"}}}]`, got)
 	})
 
-	// KNOWN BUG: a deferred field is sent as null in the first response, and with its
-	// value in the response of its label.
-	// Expected: the first response leaves the deferred field out, because the @defer
-	// proposal sends a deferred field only with its label. slow is non-null, so the
-	// null breaks the schema, and a client cannot tell it from a resolved null.
-	// Issue: https://github.com/99designs/gqlgen/issues/4458
 	t.Run("deferred field", func(t *testing.T) {
 		got := execute(t, es, `{ deferItem { id ... @defer(label: "later") { slow } } }`)
 		require.JSONEq(t, `[
-			{"data":{"deferItem":{"id":1,"slow":null}},"hasNext":true},
+			{"data":{"deferItem":{"id":1}},"hasNext":true},
 			{"data":{"slow":"slow"},"label":"later","path":["deferItem"]}
 		]`, got)
+	})
+
+	t.Run("object with only deferred fields", func(t *testing.T) {
+		got := execute(t, es, `{ deferItem { ... @defer(label: "later") { slow } } }`)
+		require.JSONEq(t, `[
+			{"data":{"deferItem":{}},"hasNext":true},
+			{"data":{"slow":"slow"},"label":"later","path":["deferItem"]}
+		]`, got)
+	})
+
+	t.Run("field selected both inside and outside defer is not deferred", func(t *testing.T) {
+		got := execute(t, es, `{ deferItem {
+			... @defer(label: "later") { slow failing }
+			slow
+		} }`)
+		require.JSONEq(t, `[
+			{"data":{"deferItem":{"slow":"slow"}},"hasNext":true},
+			{"data":{"failing":null},"label":"later","path":["deferItem"],
+				"errors":[{"message":"failing field failed","path":["deferItem","failing"]}]}
+		]`, got)
+	})
+
+	t.Run("nested defers", func(t *testing.T) {
+		got := execute(t, es, `{ deferItem {
+			id
+			... @defer(label: "outer") { ... @defer(label: "inner") { slow } }
+		} }`)
+		var responses []json.RawMessage
+		require.NoError(t, json.Unmarshal([]byte(got), &responses))
+		require.NotEmpty(t, responses)
+		require.JSONEq(t, `{"data":{"deferItem":{"id":1}},"hasNext":true}`, string(responses[0]))
 	})
 
 	t.Run("defer with if false", func(t *testing.T) {
@@ -64,11 +89,6 @@ func TestDefer(t *testing.T) {
 	// the response that delivers the field. As the label varies from run to run, the
 	// test only checks that the error is sent once.
 	// Issue: https://github.com/99designs/gqlgen/issues/4456
-	//
-	// KNOWN BUG: as in "deferred field", the first response holds the deferred fields
-	// as null.
-	// Expected: the first response leaves them out, for the same reason.
-	// Issue: https://github.com/99designs/gqlgen/issues/4458
 	t.Run("two labels", func(t *testing.T) {
 		got := execute(t, es, `{ deferItem {
 			id
@@ -91,16 +111,12 @@ func TestDefer(t *testing.T) {
 		rest, err := json.Marshal(responses)
 		require.NoError(t, err)
 		require.JSONEq(t, `[
-			{"data":{"deferItem":{"id":1,"slow":null,"failing":null}},"hasNext":true},
+			{"data":{"deferItem":{"id":1}},"hasNext":true},
 			{"data":{"slow":"slow"},"label":"a","path":["deferItem"]},
 			{"data":{"failing":null},"label":"b","path":["deferItem"]}
 		]`, string(rest))
 	})
 
-	// KNOWN BUG: as in "deferred field", the first response holds the deferred fields
-	// as null.
-	// Expected: the first response leaves them out, for the same reason.
-	// Issue: https://github.com/99designs/gqlgen/issues/4458
 	t.Run("a null non-null field nulls its deferred group", func(t *testing.T) {
 		got := execute(
 			t,
@@ -108,20 +124,16 @@ func TestDefer(t *testing.T) {
 			`{ deferItem { id ... @defer(label: "later") { slow nonNullFailing } } }`,
 		)
 		require.JSONEq(t, `[
-			{"data":{"deferItem":{"id":1,"slow":null,"nonNullFailing":null}},"hasNext":true},
+			{"data":{"deferItem":{"id":1}},"hasNext":true},
 			{"data":null,"label":"later","path":["deferItem"],
 				"errors":[{"message":"non-null field failed","path":["deferItem","nonNullFailing"]}]}
 		]`, got)
 	})
 
-	// KNOWN BUG: as in "deferred field", the first response holds the deferred fields
-	// as null.
-	// Expected: the first response leaves them out, for the same reason.
-	// Issue: https://github.com/99designs/gqlgen/issues/4458
 	t.Run("deferred fields of list elements", func(t *testing.T) {
 		got := execute(t, es, `{ deferItems { id ... @defer(label: "later") { slow } } }`)
 		require.JSONEq(t, `[
-			{"data":{"deferItems":[{"id":1,"slow":null},{"id":2,"slow":null}]},"hasNext":true},
+			{"data":{"deferItems":[{"id":1},{"id":2}]},"hasNext":true},
 			{"data":{"slow":"slow"},"label":"later","path":["deferItems",0]},
 			{"data":{"slow":"slow"},"label":"later","path":["deferItems",1]}
 		]`, got)
