@@ -61,10 +61,15 @@ func (e *executableSchema) complexityQuery(ctx context.Context, ec *executionCon
 			break
 		}
 
-		args, err := ec.field_Query_directiveSingleNullableArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg1",
+			func(ctx context.Context, v any) (*string, error) {
+				return ec.unmarshalOString2ᚖstring(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg1"] = arg0
 
 		return e.ComplexityRoot.Query.DirectiveSingleNullableArg(childComplexity, args["arg1"].(*string)), true
 	}

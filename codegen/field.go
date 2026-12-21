@@ -937,6 +937,13 @@ func (f *Field) ComplexitySignature() string {
 	return res
 }
 
+// HasArgDirectives reports whether parsing the arguments with ArgsFunc runs any directives.
+func (f *Field) HasArgDirectives() bool {
+	return slices.ContainsFunc(f.Args, func(arg *FieldArgument) bool {
+		return len(arg.ImplDirectives()) > 0
+	})
+}
+
 func (f *Field) ComplexityArgs() string {
 	args := make([]string, len(f.Args))
 	for i, arg := range f.Args {

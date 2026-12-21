@@ -1871,10 +1871,15 @@ func (e *executableSchema) complexityQuery(ctx context.Context, ec *executionCon
 			break
 		}
 
-		args, err := ec.field_Query_directiveArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg",
+			func(ctx context.Context, v any) (string, error) {
+				return ec.unmarshalNString2string(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg"] = arg0
 
 		return e.ComplexityRoot.Query.DirectiveArg(childComplexity, args["arg"].(string)), true
 	case "directiveDouble":
@@ -1938,10 +1943,15 @@ func (e *executableSchema) complexityQuery(ctx context.Context, ec *executionCon
 			break
 		}
 
-		args, err := ec.field_Query_directiveInputType_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg",
+			func(ctx context.Context, v any) (InnerInput, error) {
+				return ec.unmarshalNInnerInput2githubᚗcomᚋ99designsᚋgqlgenᚋcodegenᚋtestserverᚋsinglefileᚐInnerInput(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg"] = arg0
 
 		return e.ComplexityRoot.Query.DirectiveInputType(childComplexity, args["arg"].(InnerInput)), true
 	case "directiveInputWithArgs":
@@ -1960,10 +1970,31 @@ func (e *executableSchema) complexityQuery(ctx context.Context, ec *executionCon
 			break
 		}
 
-		args, err := ec.field_Query_directiveNullableArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg",
+			func(ctx context.Context, v any) (*int, error) {
+				return ec.unmarshalOInt2ᚖint(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg"] = arg0
+		arg1, err := graphql.ProcessArgField(ctx, rawArgs, "arg2",
+			func(ctx context.Context, v any) (*int, error) {
+				return ec.unmarshalOInt2ᚖint(ctx, v)
+			})
+		if err != nil {
+			return 0, false
+		}
+		args["arg2"] = arg1
+		arg2, err := graphql.ProcessArgField(ctx, rawArgs, "arg3",
+			func(ctx context.Context, v any) (*string, error) {
+				return ec.unmarshalOString2ᚖstring(ctx, v)
+			})
+		if err != nil {
+			return 0, false
+		}
+		args["arg3"] = arg2
 
 		return e.ComplexityRoot.Query.DirectiveNullableArg(childComplexity, args["arg"].(*int), args["arg2"].(*int), args["arg3"].(*string)), true
 	case "directiveObject":
@@ -1983,10 +2014,15 @@ func (e *executableSchema) complexityQuery(ctx context.Context, ec *executionCon
 			break
 		}
 
-		args, err := ec.field_Query_directiveSingleNullableArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg1",
+			func(ctx context.Context, v any) (*string, error) {
+				return ec.unmarshalOString2ᚖstring(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg1"] = arg0
 
 		return e.ComplexityRoot.Query.DirectiveSingleNullableArg(childComplexity, args["arg1"].(*string)), true
 	case "directiveUnimplemented":
@@ -2590,10 +2626,15 @@ func (e *executableSchema) complexitySubscription(ctx context.Context, ec *execu
 			break
 		}
 
-		args, err := ec.field_Subscription_directiveArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg",
+			func(ctx context.Context, v any) (string, error) {
+				return ec.unmarshalNString2string(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg"] = arg0
 
 		return e.ComplexityRoot.Subscription.DirectiveArg(childComplexity, args["arg"].(string)), true
 	case "directiveDouble":
@@ -2607,10 +2648,31 @@ func (e *executableSchema) complexitySubscription(ctx context.Context, ec *execu
 			break
 		}
 
-		args, err := ec.field_Subscription_directiveNullableArg_args(ctx, rawArgs)
+		args := map[string]any{}
+		arg0, err := graphql.ProcessArgField(ctx, rawArgs, "arg",
+			func(ctx context.Context, v any) (*int, error) {
+				return ec.unmarshalOInt2ᚖint(ctx, v)
+			})
 		if err != nil {
 			return 0, false
 		}
+		args["arg"] = arg0
+		arg1, err := graphql.ProcessArgField(ctx, rawArgs, "arg2",
+			func(ctx context.Context, v any) (*int, error) {
+				return ec.unmarshalOInt2ᚖint(ctx, v)
+			})
+		if err != nil {
+			return 0, false
+		}
+		args["arg2"] = arg1
+		arg2, err := graphql.ProcessArgField(ctx, rawArgs, "arg3",
+			func(ctx context.Context, v any) (*string, error) {
+				return ec.unmarshalOString2ᚖstring(ctx, v)
+			})
+		if err != nil {
+			return 0, false
+		}
+		args["arg3"] = arg2
 
 		return e.ComplexityRoot.Subscription.DirectiveNullableArg(childComplexity, args["arg"].(*int), args["arg2"].(*int), args["arg3"].(*string)), true
 	case "directiveUnimplemented":

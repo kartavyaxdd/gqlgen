@@ -100,4 +100,6 @@ func main() {
 
 When we assign a function to the appropriate `Complexity` field, that function is used in the complexity calculation. Here, the `posts` and `related` fields are weighted according to the value of their `count` parameter. This means that the more posts a client requests, the higher the query complexity. And just like the size of the response would increase exponentially in our original query, the complexity would also increase exponentially, so any client trying to abuse the API would run into the limit very quickly.
 
+Complexity functions receive the argument values as sent by the client (or their schema defaults). `ARGUMENT_DEFINITION` directives run only when the field is executed, so they do not affect these values.
+
 By applying a query complexity limit and specifying custom complexity functions in the right places, you can easily prevent clients from using a disproportionate amount of resources and disrupting your service.
